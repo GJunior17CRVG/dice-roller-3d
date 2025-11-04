@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dado de 12 lados</title>
+<link rel="stylesheet" href="StyleD12.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Dado de 12 lados</h1>
+
+    <label for="quantidade">Quantidade de dados (1–10):</label>
+    <input type="number" id="quantidade" min="1" max="10" value="1">
+    <button onclick="gerarDadosD12()">Adicionar Dados</button>
+    <button onclick="rolarD12Todos()">Girar Todos</button>
+
+    <div id="mesa" class="mesa"></div>
+    <div id="resultado" class="resultado"></div>
+    <br><br>
+    <a class="btn" href="../index.html">Voltar</a>
+</div>
+
+<script>
+const mesa = document.getElementById("mesa");
+const resultadoDiv = document.getElementById("resultado");
+let dados = [];
+
+const coresD12 = ["#FF595E","#FFCA3A","#8AC926","#1982C4","#6A4C93","#FF7F50","#00CED1","#FFD700","#00FA9A","#FF69B4","#CD5C5C","#40E0D0"];
+
+function criarCuboD12() {
+    const div = document.createElement("div");
+    div.className = "dice d12";
+    div.innerHTML = "1";
+    div.dataset.lados = 12;
+    return div;
+}
+
+function gerarDadosD12(){
+    mesa.innerHTML = "";
+    dados = [];
+    let qtd = Math.min(10, Math.max(1, parseInt(document.getElementById("quantidade").value)));
+    for(let i=0;i<qtd;i++){
+        const dado = criarCuboD12();
+        mesa.appendChild(dado);
+        dados.push(dado);
+    }
+    resultadoDiv.innerHTML = "";
+}
+
+function rollDice(num){
+    return Math.floor(Math.random()*num)+1;
+}
+
+function rolarD12Todos(){
+    if(dados.length===0){ alert("Adicione ao menos 1 dado"); return;}
+    let total = 0;
+    let detalhes = [];
+    let som = new Audio("../assets/dice-142528.mp3");
+    som.play();
+
+    dados.forEach(dado=>{
+        const lados = parseInt(dado.dataset.lados);
+        const result = rollDice(lados);
+        total += result;
+        detalhes.push(result);
+
+        const rx = Math.floor(Math.random() * 1440 + 720);
+        const ry = Math.floor(Math.random() * 1440 + 720);
+        const rz = Math.floor(Math.random() * 720);
+
+        dado.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+        dado.style.transition = "transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55)";
+
+        setTimeout(()=>{
+            dado.innerHTML = result;
+            dado.style.backgroundColor = coresD12[result-1];
+            dado.style.transform = "rotateX(0deg) rotateY(0deg) rotateZ(0deg)";
+        },1000);
+    });
+
+    setTimeout(()=>{
+        resultadoDiv.innerHTML = `<strong>Total:</strong> ${total} — [${detalhes.join(", ")}]`;
+    },1100);
+}
+
+gerarDadosD12();
+</script>
+
+</body>
+</html>
